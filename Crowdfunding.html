@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Crowdfunding Platform</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; background: #f9f9f9; }
+    .project { background: white; padding: 10px; margin: 10px 0; border-radius: 6px; }
+    input, button { margin: 5px 0; padding: 6px; }
+    button { background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+    button:hover { background: #0056b3; }
+  </style>
+</head>
+<body>
+  <h1>Crowdfunding Platform</h1>
+
+  <h2>Create Project</h2>
+  <input type="text" id="projectName" placeholder="Project Name">
+  <input type="number" id="projectGoal" placeholder="Funding Goal">
+  <button onclick="createProject()">Create Project</button>
+
+  <h2>Projects</h2>
+  <div id="projectsList"></div>
+
+  <script>
+    let projects = [];
+
+    function createProject() {
+      const name = document.getElementById("projectName").value.trim();
+      const goal = document.getElementById("projectGoal").value.trim();
+
+      if (!name || !goal) {
+        alert("Enter project name and goal!");
+        return;
+      }
+
+      const project = {
+        id: Date.now(),
+        name,
+        goal: parseInt(goal),
+        raised: 0,
+        contributions: []
+      };
+
+      projects.push(project);
+      displayProjects();
+
+      // clear inputs
+      document.getElementById("projectName").value = "";
+      document.getElementById("projectGoal").value = "";
+    }
+
+    function contribute(id) {
+      const contributor = prompt("Enter your name:");
+      const amount = parseInt(prompt("Enter contribution amount:"));
+
+      if (!contributor || isNaN(amount)) return;
+
+      const project = projects.find(p => p.id === id);
+      project.raised += amount;
+      project.contributions.push({ contributor, amount });
+
+      displayProjects();
+    }
+
+    function displayProjects() {
+      const container = document.getElementById("projectsList");
+      container.innerHTML = "";
+
+      projects.forEach(p => {
+        const div = document.createElement("div");
+        div.className = "project";
+        div.innerHTML = `
+          <h3>${p.name}</h3>
+          <p>Goal: ₹${p.goal}</p>
+          <p>Raised: ₹${p.raised}</p>
+          <button onclick="contribute(${p.id})">Contribute</button>
+          <h4>Contributors:</h4>
+          <ul>
+            ${p.contributions.map(c => `<li>${c.contributor} donated ₹${c.amount}</li>`).join("")}
+          </ul>
+        `;
+        container.appendChild(div);
+      });
+    }
+  </script>
+</body>
+</html>
